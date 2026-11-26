@@ -32,7 +32,7 @@ CREATE EXTENSION IF NOT EXISTS monotonic_chi2;
 Using the public UCI Credit Card Clients dataset (`N = 30,000`), applicant `age` exhibits a classic U-shaped default curve:
 
 ```sql
--- 1. Non-monotonic ChiMerge (monotonic := false): preserves U-shaped age risk
+-- 1. Non-monotonic ChiMerge (monotonic := false)
 SELECT *
 FROM summarize_chi2_bins(
     'public.credit_card_clients'::regclass,
