@@ -1,0 +1,20 @@
+# IDE / DataGrip local files
+.idea/
+
+# System / agent skills
+skills/
+
+# OS / temporary files
+.DS_Store
+*.log
+
+# C / PGXS build artifacts
+*.o
+*.so
+*.bc
+
+# Python / PyTorch
+__pycache__/
+.venv/
+*.pyc
+

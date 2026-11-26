@@ -1,0 +1,4 @@
+# monotonic_chi2 extension
+default_version = '1.0'
+module_pathname = '$libdir/monotonic_chi2'
+relocatable = true
