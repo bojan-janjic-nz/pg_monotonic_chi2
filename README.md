@@ -55,11 +55,19 @@ When `monotonic := true`, PAVA pools bins 1 and 2 into a single monotonic bin `(
 
 ```sql
 WITH cuts AS (
-    SELECT fit_chi2_bins('public.credit_card_clients'::regclass, 'age', 'default_payment_next_month', monotonic := true) AS cutpoints
+    SELECT fit_chi2_bins(
+        'public.credit_card_clients'::regclass,
+        'age',
+        'default_payment_next_month',
+        monotonic := true
+    ) AS cutpoints
 )
-SELECT monotonic_chi2_bin(age::float8, c.cutpoints) AS bin_id, COUNT(*) AS n_rows
+SELECT
+    monotonic_chi2_bin(age::float8, c.cutpoints) AS bin_id,
+    COUNT(*) AS n_rows
 FROM public.credit_card_clients, cuts c
-GROUP BY bin_id ORDER BY bin_id;
+GROUP BY bin_id
+ORDER BY bin_id;
 ```
 
 ---
