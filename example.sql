@@ -1,39 +1,40 @@
--- example.sql — Minimal monotonic vs. non-monotonic binning example
--- Dataset: UCI Credit Card Clients (`public.credit_card_clients`, N = 30,000)
+-- example.sql — Self-contained monotonic vs. non-monotonic binning example
+-- Dataset: Synthetic Credit Risk (N = 10,000 with U-shaped age default curve)
 
 CREATE EXTENSION IF NOT EXISTS monotonic_chi2;
+
+-- Generate self-contained synthetic credit dataset with U-shaped default risk across age (21–75)
+DROP TABLE IF EXISTS synthetic_credit;
+CREATE TEMP TABLE synthetic_credit AS
+SELECT
+    id,
+    21 + (ABS(hashtextextended(id::text, 0)) % 55) AS age,
+    CASE
+        WHEN (ABS(hashtextextended((id * 37)::text, 0)) % 1000) / 1000.0 <
+             CASE
+                WHEN (21 + (ABS(hashtextextended(id::text, 0)) % 55)) BETWEEN 21 AND 25 THEN 0.27
+                WHEN (21 + (ABS(hashtextextended(id::text, 0)) % 55)) BETWEEN 26 AND 35 THEN 0.19
+                WHEN (21 + (ABS(hashtextextended(id::text, 0)) % 55)) BETWEEN 36 AND 45 THEN 0.22
+                ELSE 0.26
+             END
+        THEN 1 ELSE 0
+    END AS default_flag
+FROM generate_series(1, 10000) AS id;
 
 -- 1. Non-monotonic ChiMerge (monotonic := false): preserves U-shaped age risk
 SELECT *
 FROM summarize_chi2_bins(
-    'public.credit_card_clients'::regclass,
+    'pg_temp.synthetic_credit'::regclass,
     'age',
-    'default_payment_next_month',
+    'default_flag',
     monotonic := false
 );
-/*
- bin_id | min_val | max_val | n_rows | events | non_events | event_rate
---------+---------+---------+--------+--------+------------+------------
-      1 |      21 |      25 |   3871 |   1032 |       2839 |     0.2666
-      2 |      26 |      35 |  12938 |   2565 |      10373 |     0.1983
-      3 |      36 |      45 |   8522 |   1861 |       6661 |     0.2184
-      4 |      46 |      79 |   4669 |   1178 |       3491 |     0.2523
-(4 rows)
-*/
 
 -- 2. Monotonic ChiMerge + PAVA (monotonic := true): enforces monotonic trend
 SELECT *
 FROM summarize_chi2_bins(
-    'public.credit_card_clients'::regclass,
+    'pg_temp.synthetic_credit'::regclass,
     'age',
-    'default_payment_next_month',
+    'default_flag',
     monotonic := true
 );
-/*
- bin_id | min_val | max_val | n_rows | events | non_events | event_rate
---------+---------+---------+--------+--------+------------+------------
-      1 |      21 |      35 |  16809 |   3597 |      13212 |     0.2140
-      2 |      36 |      45 |   8522 |   1861 |       6661 |     0.2184
-      3 |      46 |      79 |   4669 |   1178 |       3491 |     0.2523
-(3 rows)
-*/
