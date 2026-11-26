@@ -40,15 +40,6 @@ FROM summarize_chi2_bins(
     'default_payment_next_month',
     monotonic := false
 );
-
--- 2. Monotonic ChiMerge + PAVA (monotonic := true): enforces monotonic trend
-SELECT *
-FROM summarize_chi2_bins(
-    'public.credit_card_clients'::regclass,
-    'age',
-    'default_payment_next_month',
-    monotonic := true
-);
 ```
 
 | `bin_id` | `min_val` | `max_val` | `n_rows` | `events` | `non_events` | `event_rate` |
